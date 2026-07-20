@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GuruKu — Aplikasi Absensi & Nilai Digital untuk Guru</title>
+    <meta name="description" content="Aplikasi absensi, jurnal mengajar, dan rekap data siswa untuk guru kelas.">
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/webp" href="logo_guruku.webp">
+    <!-- SheetJS for Excel Export (pinned version for stability, with CDN fallback below) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script>
+        // Jika CDN utama gagal dimuat (mis. offline / diblokir), coba CDN cadangan
+        // supaya tombol "Unduh Excel" tetap berfungsi.
+        window.addEventListener('DOMContentLoaded', function () {
+            if (typeof XLSX === 'undefined') {
+                var fallback = document.createElement('script');
+                fallback.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+                document.head.appendChild(fallback);
+            }
+        });
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ============================================================
+         LANDING PAGE — Menutupi seluruh layar sebelum pengguna login.
+         Gaya SaaS modern: navbar + hero + kenapa-GuruKu + cara-kerja +
+         fitur utama + harga + FAQ + footer gelap.
+         ============================================================ -->
+    <div id="login-screen" class="landing-overlay">
+
+        <!-- Navbar -->
+        <header class="landing-nav">
+            <div class="landing-nav-brand">
+                <img src="logo_guruku.webp" alt="Logo GuruKu" class="brand-logo">
+                <span>GuruKu</span>
+            </div>
+            <nav class="landing-nav-links">
+                <a href="#beranda">Beranda</a>
+                <a href="#fitur">Fitur</a>
+                <a href="#harga">Harga</a>
+                <a href="#faq">FAQ</a>
+            </nav>
+            <button id="btn-login-google-nav" class="btn btn-primary">
+                <i class="fa-brands fa-google"></i> Masuk / Daftar
+            </button>
+        </header>
+
+        <!-- Hero Section -->
+        <section id="beranda" class="landing-hero">
+            <div class="landing-hero-text">
+                <span class="eyebrow">Buku Kelas Digital untuk Guru Masa Kini</span>
+                <h1>Berhenti pusing rekap absen dan nilai! Biar GuruKu yang kerjakan.</h1>
+                <p class="landing-hero-sub">GuruKu merapikan seluruh administrasi kelas Anda dalam satu aplikasi: absensi sekali klik, nilai yang terhitung otomatis, dan data yang selalu tersinkron ke cloud — bisa diakses dari HP maupun laptop, kapan saja.</p>
+                <div class="landing-hero-cta">
+                    <button id="btn-login-google" class="btn btn-primary landing-cta-btn">
+                        <i class="fa-brands fa-google"></i> Mulai Sekarang
+                    </button>
+                </div>
+                <ul class="landing-hero-checklist">
+                    <li><i class="fa-solid fa-circle-check"></i> Tanpa kertas</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Otomatis dihitung</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Aman di Cloud</li>
+                </ul>
+            </div>
+            <div class="landing-hero-image">
+                <div class="hero-mockup">
+                    <div class="hero-mockup-topbar">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <div class="hero-mockup-body">
+                        <div class="hero-mockup-sidebar">
+                            <div class="hero-mockup-logo"></div>
+                            <div class="hero-mockup-navline"></div>
+                            <div class="hero-mockup-navline"></div>
+                            <div class="hero-mockup-navline active"></div>
+                            <div class="hero-mockup-navline"></div>
+                            <div class="hero-mockup-navline"></div>
+                        </div>
+                        <div class="hero-mockup-main">
+                            <div class="hero-mockup-card">
+                                <div class="hero-mockup-bar" style="width:70%"></div>
+                                <div class="hero-mockup-bar short"></div>
+                            </div>
+                            <div class="hero-mockup-stats">
+                                <div class="hero-mockup-stat"><i class="fa-solid fa-users"></i></div>
+                                <div class="hero-mockup-stat"><i class="fa-solid fa-clipboard-check"></i></div>
+                                <div class="hero-mockup-stat"><i class="fa-solid fa-star"></i></div>
+                            </div>
+                            <div class="hero-mockup-table">
+                                <div class="hero-mockup-row"></div>
+                                <div class="hero-mockup-row"></div>
+                                <div class="hero-mockup-row"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Kenapa GuruKu -->
+        <section class="landing-why">
+            <div class="landing-features-heading">
+                <span class="eyebrow">Kenapa GuruKu</span>
+                <h2>Lebih Baik dari Buku Absen Kertas</h2>
+            </div>
+            <div class="landing-why-grid">
+                <div class="landing-why-card">
+                    <div class="landing-feature-icon"><i class="fa-solid fa-headset"></i></div>
+                    <h3>Support</h3>
+                    <p>Tim kami siap membantu lewat WhatsApp jika Anda mengalami kendala teknis — tanpa harus menunggu berhari-hari seperti layanan lain.</p>
+                </div>
+                <div class="landing-why-card">
+                    <div class="landing-feature-icon"><i class="fa-solid fa-chart-line"></i></div>
+                    <h3>Progress</h3>
+                    <p>Pantau perkembangan setiap siswa dari waktu ke waktu — nilai, kehadiran, dan catatan tersimpan rapi dan mudah ditelusuri kapan saja.</p>
+                </div>
+                <div class="landing-why-card">
+                    <div class="landing-feature-icon"><i class="fa-solid fa-bolt"></i></div>
+                    <h3>Efisiensi</h3>
+                    <p>Yang tadinya butuh berjam-jam menulis dan menghitung manual di buku kertas, kini selesai hanya dalam hitungan menit lewat HP Anda.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Cara Kerja -->
+        <section class="landing-steps">
+            <div class="landing-features-heading">
+                <span class="eyebrow">Cara Kerja</span>
+                <h2>Mulai Hanya dalam 4 Langkah Mudah</h2>
+            </div>
+            <div class="landing-steps-grid">
+                <div class="landing-step-card">
+                    <div class="landing-step-number">1</div>
+                    <h3>Masukkan Siswa</h3>
+                    <p>Tambahkan data siswa satu per satu, atau import langsung dari file Excel yang sudah Anda punya.</p>
+                </div>
+                <div class="landing-step-card">
+                    <div class="landing-step-number">2</div>
+                    <h3>Klik Absen Harian</h3>
+                    <p>Tandai kehadiran seluruh kelas hanya dengan satu klik, lalu sesuaikan siswa yang tidak hadir.</p>
+                </div>
+                <div class="landing-step-card">
+                    <div class="landing-step-number">3</div>
+                    <h3>Input Nilai</h3>
+                    <p>Masukkan nilai UH, UTS, dan UAS — Nilai Akhir setiap siswa dihitung otomatis oleh sistem.</p>
+                </div>
+                <div class="landing-step-card">
+                    <div class="landing-step-number">4</div>
+                    <h3>Unduh Rekap Excel</h3>
+                    <p>Unduh rekap absensi dan nilai dalam format Excel yang rapi, siap dikumpulkan kapan saja.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Fitur Utama -->
+        <section id="fitur" class="landing-features">
+            <div class="landing-features-heading">
+                <span class="eyebrow">Fitur Utama</span>
+                <h2>Semua Kebutuhan Administrasi Kelas, Satu Aplikasi</h2>
+            </div>
+            <div class="landing-feature-grid">
+                <div class="landing-feature-card">
+                    <div class="landing-feature-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+                    <h3>Modul Absensi</h3>
+                    <p>Tandai seluruh siswa "Hadir" hanya dengan satu klik, lalu sesuaikan siswa yang tidak hadir. Absensi harian selesai dalam hitungan detik.</p>
+                </div>
+                <div class="landing-feature-card">
+                    <div class="landing-feature-icon"><i class="fa-solid fa-calculator"></i></div>
+                    <h3>Kalkulator Nilai Akhir</h3>
+                    <p>Masukkan nilai UH, UTS, dan UAS — Nilai Akhir setiap siswa dihitung otomatis, rapi, dan siap direkap kapan saja.</p>
+                </div>
+                <div class="landing-feature-card">
+                    <div class="landing-feature-icon"><i class="fa-solid fa-book-open"></i></div>
+                    <h3>Jurnal Mengajar</h3>
+                    <p>Catat tema, kegiatan, dan hasil pembelajaran setiap pertemuan sebagai dokumentasi mengajar Anda.</p>
+                </div>
+                <div class="landing-feature-card">
+                    <div class="landing-feature-icon"><i class="fa-solid fa-calendar-days"></i></div>
+                    <h3>Jadwal Pelajaran</h3>
+                    <p>Susun dan lihat jadwal pelajaran mingguan kelas Anda kapan saja, di mana saja.</p>
+                </div>
+                <div class="landing-feature-card">
+                    <div class="landing-feature-icon"><i class="fa-solid fa-broom"></i></div>
+                    <h3>Jadwal Piket</h3>
+                    <p>Atur jadwal piket kebersihan kelas untuk setiap hari secara rapi dan mudah diubah.</p>
+                </div>
+                <div class="landing-feature-card">
+                    <div class="landing-feature-icon"><i class="fa-solid fa-people-group"></i></div>
+                    <h3>Ekstrakurikuler</h3>
+                    <p>Kelola daftar ekstrakurikuler sekolah dan catat kehadiran siswa di setiap kegiatan dengan mudah.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Harga/Paket -->
+        <section id="harga" class="landing-pricing landing-pricing-wide">
+            <div class="landing-features-heading">
+                <span class="eyebrow">Harga</span>
+                <h2>Pilih Paket yang Sesuai Kebutuhan Anda</h2>
+            </div>
+            <div class="landing-pricing-grid landing-pricing-grid-3">
+                <div class="pricing-card">
+                    <h3 class="pricing-card-title">Paket Gratis</h3>
+                    <div class="pricing-card-price">Rp 0<span>/selamanya</span></div>
+                    <p class="pricing-card-desc">Cocok untuk mencoba GuruKu di kelas kecil.</p>
+                    <ul class="pricing-card-list">
+                        <li><i class="fa-solid fa-check"></i> Maksimal 10 siswa</li>
+                        <li><i class="fa-solid fa-check"></i> Absensi &amp; Nilai dasar</li>
+                        <li><i class="fa-solid fa-check"></i> Jurnal Mengajar &amp; Jadwal Pelajaran</li>
+                        <li><i class="fa-solid fa-check"></i> Sinkronisasi Cloud</li>
+                        <li class="pricing-locked"><i class="fa-solid fa-lock"></i> Import/Unduh Excel</li>
+                        <li class="pricing-locked"><i class="fa-solid fa-lock"></i> 6 Menu manajerial lengkap</li>
+                    </ul>
+                    <button class="btn btn-outline w-100 landing-pricing-btn" data-scroll-login>Mulai Gratis</button>
+                </div>
+                <div class="pricing-card pricing-card-featured">
+                    <span class="pricing-card-badge">Paling Populer</span>
+                    <h3 class="pricing-card-title">Paket Bulanan</h3>
+                    <div class="pricing-card-price">Rp 29.000<span>/bulan</span></div>
+                    <p class="pricing-card-desc">Hanya seribu per hari! Solusi hemat administrasi tanpa pusing.</p>
+                    <ul class="pricing-card-list">
+                        <li><i class="fa-solid fa-check"></i> Bebas batas siswa</li>
+                        <li><i class="fa-solid fa-check"></i> Semua fitur Paket Gratis</li>
+                        <li><i class="fa-solid fa-check"></i> Import &amp; Unduh Excel</li>
+                        <li><i class="fa-solid fa-check"></i> 6 Menu manajerial lengkap</li>
+                    </ul>
+                    <button class="btn btn-primary w-100 landing-pricing-btn" data-scroll-login>Pilih Bulanan</button>
+                </div>
+                <div class="pricing-card">
+                    <h3 class="pricing-card-title">Paket Tahunan</h3>
+                    <div class="pricing-card-price">Rp 199.000<span>/tahun</span></div>
+                    <p class="pricing-card-desc">Lebih hemat untuk jangka panjang! Bebas akses setahun penuh.</p>
+                    <ul class="pricing-card-list">
+                        <li><i class="fa-solid fa-check"></i> Bebas batas siswa</li>
+                        <li><i class="fa-solid fa-check"></i> Semua fitur Paket Gratis</li>
+                        <li><i class="fa-solid fa-check"></i> Import &amp; Unduh Excel</li>
+                        <li><i class="fa-solid fa-check"></i> 6 Menu manajerial lengkap</li>
+                        <li><i class="fa-solid fa-check"></i> Dukungan prioritas via WhatsApp</li>
+                    </ul>
+                    <button class="btn btn-outline w-100 landing-pricing-btn" data-scroll-login>Pilih Tahunan</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: FAQ -->
+        <section id="faq" class="landing-faq">
+            <div class="landing-features-heading">
+                <span class="eyebrow">FAQ</span>
+                <h2>Pertanyaan yang Sering Diajukan</h2>
+            </div>
+            <div class="landing-faq-list">
+                <details class="faq-item">
+                    <summary>Apakah data saya aman?</summary>
+                    <p>Ya. Seluruh data disimpan di Firebase (Google Cloud) dan hanya bisa diakses oleh akun Google Anda sendiri.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Apakah saya bisa mencoba dulu sebelum berlangganan?</summary>
+                    <p>Tentu. Paket Gratis bisa langsung digunakan tanpa kartu kredit, dengan batas 10 siswa dan fitur dasar.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Bagaimana cara upgrade ke Paket Bulanan atau Tahunan?</summary>
+                    <p>Klik menu atau fitur yang terkunci, lalu pilih paket Bulanan atau Tahunan dan ikuti instruksi pembayaran pada pop-up yang muncul. Akun akan diaktifkan setelah pembayaran dikonfirmasi Admin.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Bisakah GuruKu diakses dari HP dan laptop sekaligus?</summary>
+                    <p>Bisa. Data Anda tersinkron secara real-time di semua perangkat selama menggunakan akun Google yang sama.</p>
+                </details>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="landing-footer-dark">
+            <div class="footer-grid">
+                <div class="footer-col footer-col-brand">
+                    <div class="landing-footer-brand">
+                        <img src="logo_guruku.webp" alt="Logo GuruKu" class="footer-logo">
+                        <span>GuruKu</span>
+                    </div>
+                    <p class="landing-footer-tagline">Buku Kelas Digital untuk Guru Masa Kini.</p>
+                    <p class="landing-footer-copy">&copy; 2026 GuruKu. Dibuat untuk guru-guru hebat di seluruh Indonesia.</p>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-col-title">Produk</h4>
+                    <ul class="footer-links">
+                        <li><a href="#fitur">Fitur</a></li>
+                        <li><a href="#harga">Harga</a></li>
+                        <li><a href="#faq">FAQ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-col-title">Bantuan</h4>
+                    <ul class="footer-links">
+                        <li><a href="#faq">Panduan / Cara Pakai</a></li>
+                        <li><a href="https://wa.me/6281234567890" target="_blank" rel="noopener">Kontak WhatsApp Admin</a></li>
+                    </ul>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+
+    <!-- ============================================================
+         PREMIUM PAYWALL MODAL — "Upgrade ke Paket Premium (Bulanan/Tahunan)"
+         Ditampilkan setiap kali pengguna tier "gratis" mengklik menu
+         atau tombol yang terkunci (Import/Unduh Excel, 6 menu
+         manajerial, atau saat mencoba menambah siswa ke-11).
+         ============================================================ -->
+    <div id="premium-modal" class="modal-overlay premium-modal-overlay">
+        <div class="modal-box premium-modal-box checkout-modal-box">
+            <button class="premium-modal-close" id="premium-modal-close" title="Tutup"><i class="fa-solid fa-xmark"></i></button>
+
+            <div class="premium-modal-badge"><i class="fa-solid fa-crown"></i> Paket Premium</div>
+            <h2 class="premium-modal-title">Upgrade ke Paket Premium</h2>
+
+            <!-- Visual Stepper -->
+            <div class="checkout-stepper" id="checkout-stepper">
+                <div class="checkout-step-item active" data-step-indicator="1">
+                    <span class="checkout-step-circle">1</span>
+                    <span class="checkout-step-label">Paket</span>
+                </div>
+                <div class="checkout-step-line"></div>
+                <div class="checkout-step-item" data-step-indicator="2">
+                    <span class="checkout-step-circle">2</span>
+                    <span class="checkout-step-label">Tagihan</span>
+                </div>
+                <div class="checkout-step-line"></div>
+                <div class="checkout-step-item" data-step-indicator="3">
+                    <span class="checkout-step-circle">3</span>
+                    <span class="checkout-step-label">Bayar</span>
+                </div>
+                <div class="checkout-step-line"></div>
+                <div class="checkout-step-item" data-step-indicator="4">
+                    <span class="checkout-step-circle">4</span>
+                    <span class="checkout-step-label">Selesai</span>
+                </div>
+            </div>
+
+            <!-- STEP 1: Pilihan Paket -->
+            <div class="checkout-panel active" data-step-panel="1">
+                <p class="premium-modal-offer">Buka fitur Import/Export Excel, akses menu manajerial lengkap, dan kelola siswa tanpa batas dengan berlangganan Bulanan atau Tahunan!</p>
+                <div class="plan-choice-grid" id="plan-choice-grid">
+                    <div class="plan-choice-card selected" data-plan="bulanan" data-price="29000" data-price-label="Rp 29.000">
+                        <div class="plan-choice-radio"></div>
+                        <div class="plan-choice-info">
+                            <span class="plan-choice-name">Paket Bulanan</span>
+                            <span class="plan-choice-price">Rp 29.000<small>/bulan</small></span>
+                        </div>
+                    </div>
+                    <div class="plan-choice-card" data-plan="tahunan" data-price="199000" data-price-label="Rp 199.000">
+                        <span class="plan-choice-badge"><i class="fa-solid fa-star"></i> Paling Hemat</span>
+                        <div class="plan-choice-radio"></div>
+                        <div class="plan-choice-info">
+                            <span class="plan-choice-name">Paket Tahunan</span>
+                            <span class="plan-choice-price">Rp 199.000<small>/tahun</small></span>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-primary w-100 checkout-next-btn" data-goto="2">Lanjut ke Pembayaran</button>
+            </div>
+
+            <!-- STEP 2: Ringkasan Tagihan -->
+            <div class="checkout-panel" data-step-panel="2">
+                <div class="invoice-box">
+                    <div class="invoice-header">
+                        <span class="invoice-header-title"><i class="fa-solid fa-file-invoice"></i> Ringkasan Tagihan</span>
+                        <span class="invoice-number" id="invoice-number">INV-GRK-XXXXX</span>
+                    </div>
+                    <div class="invoice-row">
+                        <span>Akun Pengguna</span>
+                        <span id="invoice-email">-</span>
+                    </div>
+                    <div class="invoice-divider"></div>
+                    <div class="invoice-row">
+                        <span id="invoice-plan-name">Paket Bulanan</span>
+                        <span id="invoice-subtotal">Rp 29.000</span>
+                    </div>
+                    <div class="invoice-row">
+                        <span>Biaya Layanan</span>
+                        <span>Rp 0</span>
+                    </div>
+                    <div class="invoice-divider invoice-divider-solid"></div>
+                    <div class="invoice-row invoice-total">
+                        <span>Total Tagihan</span>
+                        <span id="invoice-total">Rp 29.000</span>
+                    </div>
+                </div>
+                <div class="checkout-btn-row">
+                    <button class="btn btn-outline checkout-back-btn" data-goto="1">Kembali</button>
+                    <button class="btn btn-primary checkout-next-btn" data-goto="3">Bayar Sekarang</button>
+                </div>
+            </div>
+
+            <!-- STEP 3: Pembayaran QRIS -->
+            <div class="checkout-panel" data-step-panel="3">
+                <p class="premium-modal-instruction checkout-qris-instruction">Silakan scan QR Code di bawah menggunakan aplikasi GoPay, OVO, Dana, LinkAja, atau m-Banking Anda.</p>
+                <div class="premium-qris-wrap">
+                    <img src="qris_guruku.webp" alt="QRIS GuruKu" class="premium-qris-img">
+                </div>
+                <div class="qris-secure-badge"><i class="fa-solid fa-lock"></i> Pembayaran Terverifikasi &amp; Aman</div>
+                <div class="checkout-btn-row">
+                    <button class="btn btn-outline checkout-back-btn" data-goto="2">Kembali</button>
+                    <button class="btn btn-primary checkout-next-btn" data-goto="4">Saya Sudah Transfer</button>
+                </div>
+            </div>
+
+            <!-- STEP 4: Verifikasi WhatsApp -->
+            <div class="checkout-panel" data-step-panel="4">
+                <div class="checkout-success-icon"><i class="fa-solid fa-circle-check"></i></div>
+                <p class="checkout-success-message">Terima kasih! Langkah terakhir, silakan kirimkan bukti transfer Anda kepada Admin kami. Akun akan diaktifkan dalam 1-5 menit setelah konfirmasi.</p>
+                <button id="btn-wa-confirm" class="btn btn-success w-100"><i class="fa-brands fa-whatsapp"></i> Konfirmasi via WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Indikator Status Sinkronisasi Cloud — posisi fixed, tampil di semua halaman -->
+    <div id="cloud-sync-status" class="cloud-sync-status" data-status="synced" title="Status sinkronisasi data ke cloud">
+        <i class="fa-solid fa-cloud" id="cloud-sync-icon"></i>
+        <span id="cloud-sync-text">Tersinkron</span>
+    </div>
+
+    <!-- Tombol Hamburger (khusus mobile, disembunyikan di desktop lewat CSS) -->
+    <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-label="Buka menu navigasi" aria-controls="main-navbar" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <!-- Overlay gelap di belakang sidebar saat terbuka di mobile -->
+    <div id="mobile-overlay"></div>
+
+    <!-- Sidebar Navigation -->
+    <nav class="navbar" id="main-navbar">
+        <div class="brand">
+            <img src="logo_guruku.webp" alt="Logo GuruKu" class="brand-logo">
+            <div>
+                GuruKu
+                <small>Buku Kelas Digital</small>
+            </div>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" class="nav-item active" data-target="dashboard"><i class="fa-solid fa-house"></i> <span>Dashboard</span></a></li>
+            <li><a href="#" class="nav-item" data-target="siswa"><i class="fa-solid fa-users"></i> <span>Data Siswa</span></a></li>
+            <li><a href="#" class="nav-item" data-target="absensi"><i class="fa-solid fa-clipboard-user"></i> <span>Absensi</span></a></li>
+            <li><a href="#" class="nav-item" data-target="ekskul"><i class="fa-solid fa-people-group"></i> <span>Ekstrakurikuler</span></a></li>
+            <li><a href="#" class="nav-item" data-target="jurnal"><i class="fa-solid fa-book-open"></i> <span>Jurnal Mengajar</span></a></li>
+            <li><a href="#" class="nav-item" data-target="jadwal"><i class="fa-solid fa-calendar-days"></i> <span>Jadwal Pelajaran</span></a></li>
+            <li><a href="#" class="nav-item" data-target="nilai"><i class="fa-solid fa-star-half-stroke"></i> <span>Nilai Siswa</span></a></li>
+            <li><a href="#" class="nav-item" data-target="mapel" data-premium="true"><i class="fa-solid fa-book-bookmark"></i> <span>Mata Pelajaran</span> <i class="fa-solid fa-lock nav-lock-icon hidden"></i></a></li>
+            <li><a href="#" class="nav-item" data-target="tugas" data-premium="true"><i class="fa-solid fa-list-check"></i> <span>Tugas Siswa</span> <i class="fa-solid fa-lock nav-lock-icon hidden"></i></a></li>
+            <li><a href="#" class="nav-item" data-target="catatan" data-premium="true"><i class="fa-solid fa-note-sticky"></i> <span>Catatan Siswa</span> <i class="fa-solid fa-lock nav-lock-icon hidden"></i></a></li>
+            <li><a href="#" class="nav-item" data-target="piket" data-premium="true"><i class="fa-solid fa-broom"></i> <span>Jadwal Piket</span> <i class="fa-solid fa-lock nav-lock-icon hidden"></i></a></li>
+            <li><a href="#" class="nav-item" data-target="refleksi" data-premium="true"><i class="fa-solid fa-lightbulb"></i> <span>Refleksi Mingguan</span> <i class="fa-solid fa-lock nav-lock-icon hidden"></i></a></li>
+            <li><a href="#" class="nav-item" data-target="rekap"><i class="fa-solid fa-file-excel"></i> <span>Rekap Data</span></a></li>
+            <li><a href="#" class="nav-item" data-target="profil"><i class="fa-solid fa-user-circle"></i> <span>Profil Saya</span></a></li>
+            <li><a href="#" class="nav-item" data-target="tutorial"><i class="fa-solid fa-circle-question"></i> <span>Cara Pakai</span></a></li>
+        </ul>
+        <div class="nav-footer">
+            <p>Data tersimpan otomatis di perangkat ini.</p>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="page active">
+            <div class="greeting-card">
+                <span class="eyebrow">Buku Kelas Digital</span>
+                <h2 id="dashboard-greeting">Selamat Datang, Bapak/Ibu Guru SDN Makasar 08</h2>
+                <p class="text-subtitle" id="current-date-dashboard">Memuat tanggal...</p>
+            </div>
+
+            <div id="onboarding-card" class="onboarding-card hidden">
+                <i class="fa-solid fa-hand-sparkles"></i>
+                <div>
+                    <strong>Mulai dengan menambahkan data siswa</strong>
+                    <p>Belum ada siswa yang terdaftar. Buka menu <strong>Data Siswa</strong> untuk menambahkan siswa pertama Anda, atau lihat <strong>Cara Pakai</strong> untuk panduan singkat.</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fa-solid fa-users stat-icon"></i>
+                    <h3>Total Siswa</h3>
+                    <p class="stat-number" id="stat-total">0</p>
+                </div>
+                <div class="stat-card stat-hadir">
+                    <i class="fa-solid fa-circle-check stat-icon"></i>
+                    <h3>Hadir Hari Ini</h3>
+                    <p class="stat-number" id="stat-hadir">0</p>
+                </div>
+                <div class="stat-card stat-sakit">
+                    <i class="fa-solid fa-kit-medical stat-icon"></i>
+                    <h3>Sakit / Izin</h3>
+                    <p class="stat-number" id="stat-sakit-izin">0</p>
+                </div>
+                <div class="stat-card stat-alpha">
+                    <i class="fa-solid fa-circle-xmark stat-icon"></i>
+                    <h3>Alpha</h3>
+                    <p class="stat-number" id="stat-alpha">0</p>
+                </div>
+            </div>
+
+            <div class="card mt-2">
+                <h3><i class="fa-solid fa-list-check"></i> Pengingat / To-Do List</h3>
+                <form id="form-reminder" class="form-inline mt-1">
+                    <input type="text" id="input-reminder" placeholder="Tambahkan tugas baru..." required maxlength="120">
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i></button>
+                </form>
+                <ul id="reminder-list" class="mt-1 list-clean"></ul>
+            </div>
+        </section>
+
+        <!-- DATA SISWA -->
+        <section id="siswa" class="page">
+            <header class="page-header flex-between">
+                <div>
+                    <span class="eyebrow">Kelola Kelas</span>
+                    <h2>Manajemen Data Siswa</h2>
+                    <p class="text-subtitle">Tambah, ubah, atau hapus daftar siswa kelas Anda.</p>
+                </div>
+                <div class="form-actions">
+                    <button id="btn-import-excel" class="btn btn-outline" title="Import data siswa dari file Excel (.xlsx) — fitur Paket Premium"><i class="fa-solid fa-file-arrow-up"></i> Import Excel <i class="fa-solid fa-lock nav-lock-icon hidden" id="badge-import-lock"></i></button>
+                </div>
+                <input type="file" id="input-import-excel" accept=".xlsx,.xls" class="hidden">
+            </header>
+            <p class="progress-note mt-1"><i class="fa-solid fa-circle-info"></i> Import Excel membaca kolom <strong>No Absen</strong>, <strong>NISN</strong>, <strong>Nama Lengkap</strong>, dan <strong>L/P</strong> dari baris judul (header) file .xlsx Anda. Siswa dengan NISN yang sudah terdaftar akan diperbarui datanya, sisanya ditambahkan sebagai siswa baru.</p>
+
+            <div class="card">
+                <form id="form-siswa" class="form-grid">
+                    <input type="hidden" id="edit-index" value="-1">
+                    <div class="form-group">
+                        <label>No. Absen</label>
+                        <input type="number" id="absen" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>NISN</label>
+                        <input type="text" id="nisn" required maxlength="20">
+                    </div>
+                    <div class="form-group">
+                        <label>Nama Lengkap</label>
+                        <input type="text" id="nama" required maxlength="60">
+                    </div>
+                    <div class="form-group">
+                        <label>L/P</label>
+                        <select id="jk" required>
+                            <option value="L">L</option>
+                            <option value="P">P</option>
+                        </select>
+                    </div>
+                    <div class="form-group flex-end">
+                        <div class="form-actions w-100">
+                            <button type="submit" class="btn btn-primary w-100" id="btn-submit-siswa">Simpan Data</button>
+                            <button type="button" class="btn btn-ghost hidden" id="btn-cancel-edit" title="Batal edit"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card mt-2">
+                <div class="flex-between">
+                    <h3 style="margin-bottom:0">Daftar Siswa</h3>
+                    <div class="search-bar">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search-siswa" placeholder="Cari nama, NISN, atau no. absen...">
+                    </div>
+                </div>
+                <div class="table-responsive mt-1">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>NISN</th>
+                                <th>Nama Lengkap</th>
+                                <th>L/P</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-siswa"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABSENSI -->
+        <section id="absensi" class="page">
+            <header class="page-header flex-between">
+                <div>
+                    <span class="eyebrow">Kehadiran Harian</span>
+                    <h2>Absensi</h2>
+                    <p class="text-subtitle" id="current-date-absensi">Memuat tanggal...</p>
+                </div>
+                <div class="form-actions">
+                    <input type="date" id="absensi-tanggal" title="Pilih tanggal absensi">
+                    <button id="btn-kosongkan-absensi" class="btn btn-outline"><i class="fa-solid fa-eraser"></i> Kosongkan</button>
+                    <!-- Set massal — 4 tombol generik, ditangani satu fungsi ubahStatusAbsenAll(status)
+                         di absensi.js lewat event delegation pada #absensi-bulk-actions. -->
+                    <div id="absensi-bulk-actions" class="form-actions" style="gap:6px;">
+                        <button type="button" class="btn btn-success" data-bulk-status="hadir" title="Set semua Hadir"><i class="fa-solid fa-check-double"></i> Semua Hadir</button>
+                        <button type="button" class="btn btn-outline" data-bulk-status="sakit" title="Set semua Sakit">Semua Sakit</button>
+                        <button type="button" class="btn btn-outline" data-bulk-status="izin" title="Set semua Izin">Semua Izin</button>
+                        <button type="button" class="btn btn-outline" data-bulk-status="alpha" title="Set semua Alpha">Semua Alpha</button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="card">
+                <div id="absensi-empty" class="hidden">
+                    <div class="empty-inline" style="padding:40px 0;">
+                        <i class="fa-solid fa-user-group"></i>
+                        <p>Belum ada siswa untuk diabsen. Tambahkan siswa di menu <strong>Data Siswa</strong> terlebih dahulu.</p>
+                    </div>
+                </div>
+                <div class="table-responsive" id="absensi-table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th width="8%">Absen</th>
+                                <th width="27%">Nama Siswa</th>
+                                <th width="35%">Status Kehadiran</th>
+                                <th width="30%">Catatan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-absensi"></tbody>
+                    </table>
+                    <div class="legend">
+                        <span><i style="background:var(--hadir)"></i> Hadir (H)</span>
+                        <span><i style="background:var(--sakit)"></i> Sakit (S)</span>
+                        <span><i style="background:var(--izin)"></i> Izin (I)</span>
+                        <span><i style="background:var(--alpha)"></i> Alpha (A)</span>
+                    </div>
+                    <!-- Tombol "Simpan Absensi" dihapus: absensi.js versi baru menyimpan
+                         setiap perubahan (radio / catatan) langsung ke STATE + saveState(),
+                         jadi tidak ada lagi status "belum disimpan" yang perlu ditekan manual.
+                         Progress note tetap ada sebagai indikator, sekarang read-only. -->
+                    <div class="mt-2 flex-between">
+                        <p class="progress-note" id="absensi-progress"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EKSTRAKURIKULER -->
+        <section id="ekskul" class="page">
+            <header class="page-header">
+                <span class="eyebrow">Kegiatan Sekolah</span>
+                <h2>Ekstrakurikuler</h2>
+                <p class="text-subtitle">Kelola daftar ekstrakurikuler sekolah dan catat kehadiran siswa di setiap kegiatan.</p>
+            </header>
+
+            <div class="card">
+                <h3><i class="fa-solid fa-list-ul"></i> Data Ekstrakurikuler</h3>
+                <form id="form-ekskul" class="form-grid-2">
+                    <input type="hidden" id="ekskul-edit-index" value="-1">
+                    <div class="form-group full-width">
+                        <label>Nama Ekstrakurikuler</label>
+                        <input type="text" id="ekskul-nama" placeholder="Contoh: Pramuka" required maxlength="60">
+                    </div>
+                    <div class="form-group full-width flex-end">
+                        <div class="form-actions w-100">
+                            <button type="submit" class="btn btn-primary" id="btn-submit-ekskul">Simpan Ekstrakurikuler</button>
+                            <button type="button" class="btn btn-ghost hidden" id="btn-cancel-edit-ekskul" title="Batal edit"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="table-responsive mt-2">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th width="10%">No</th>
+                                <th>Nama Ekstrakurikuler</th>
+                                <th width="15%">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-ekskul"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card mt-2">
+                <div class="flex-between">
+                    <h3 style="margin-bottom:0"><i class="fa-solid fa-clipboard-user"></i> Absensi Ekstrakurikuler</h3>
+                    <div class="form-actions">
+                        <input type="date" id="ekskul-tanggal" title="Pilih tanggal absensi ekstrakurikuler">
+                        <button id="btn-kosongkan-ekskul" class="btn btn-outline"><i class="fa-solid fa-eraser"></i> Kosongkan</button>
+                        <button id="btn-set-hadir-ekskul" class="btn btn-success"><i class="fa-solid fa-check-double"></i> Set Semua Hadir</button>
+                    </div>
+                </div>
+                <p class="text-subtitle mt-1" id="current-date-ekskul" style="margin-top:4px">Memuat tanggal...</p>
+                <p class="text-subtitle" style="margin-top:2px">Centang kotak di bawah nama ekstrakurikuler untuk menandai siswa hadir. Tersimpan otomatis setiap kali dicentang.</p>
+
+                <div id="ekskul-absensi-empty" class="hidden">
+                    <div class="empty-inline" style="padding:40px 0;">
+                        <i class="fa-solid fa-people-group"></i>
+                        <p>Tambahkan ekstrakurikuler di atas dan siswa di menu <strong>Data Siswa</strong> terlebih dahulu untuk mulai mengisi absensi.</p>
+                    </div>
+                </div>
+                <div class="table-responsive mt-1" id="ekskul-absensi-table-wrap">
+                    <table class="table table-bordered ekskul-table">
+                        <thead>
+                            <tr id="ekskul-thead-row">
+                                <th class="col-no">No Absen</th>
+                                <th class="col-nama">Nama Siswa</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-absensi-ekskul"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- JURNAL MENGAJAR -->
+        <section id="jurnal" class="page">
+            <header class="page-header">
+                <span class="eyebrow">Catatan Mengajar</span>
+                <h2>Jurnal Mengajar Harian</h2>
+                <p class="text-subtitle">Catatan agenda pembelajaran kelas Anda dari hari ke hari.</p>
+            </header>
+
+            <div class="card">
+                <form id="form-jurnal" class="form-grid-2">
+                    <div class="form-group">
+                        <label>Tanggal</label>
+                        <input type="date" id="jurnal-tanggal" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mata Pelajaran / Tema</label>
+                        <input type="text" id="jurnal-tema" placeholder="Tema 3 / Matematika" required maxlength="80">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Materi / Kegiatan Pembelajaran</label>
+                        <input type="text" id="jurnal-materi" placeholder="Deskripsi singkat kegiatan..." required maxlength="300">
+                    </div>
+                    <div class="form-group full-width flex-end">
+                        <button type="submit" class="btn btn-primary">Simpan Jurnal</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card mt-2 table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th width="15%">Tanggal</th>
+                            <th width="25%">Tema/Mapel</th>
+                            <th width="50%">Kegiatan</th>
+                            <th width="10%">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabel-jurnal"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- JADWAL PELAJARAN -->
+        <section id="jadwal" class="page">
+            <header class="page-header flex-between">
+                <div>
+                    <span class="eyebrow">Perencanaan Mingguan</span>
+                    <h2>Jadwal Pelajaran</h2>
+                    <p class="text-subtitle">Susun jadwal mata pelajaran kelas Anda dari Senin sampai Jumat. Klik langsung pada kolom untuk mengisi.</p>
+                </div>
+                <div class="form-actions">
+                    <button id="btn-tambah-jam" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Tambah Jam</button>
+                </div>
+            </header>
+
+            <div class="card">
+                <div class="table-responsive mt-1">
+                    <table class="table table-bordered schedule-table">
+                        <thead>
+                            <tr>
+                                <th class="col-jam">Jam Ke</th>
+                                <th>Senin</th>
+                                <th>Selasa</th>
+                                <th>Rabu</th>
+                                <th>Kamis</th>
+                                <th>Jumat</th>
+                                <th class="col-aksi">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-jadwal"></tbody>
+                    </table>
+                </div>
+                <p class="progress-note mt-1"><i class="fa-solid fa-circle-info"></i> Perubahan tersimpan otomatis di perangkat ini setiap kali Anda mengetik.</p>
+            </div>
+        </section>
+
+        <!-- NILAI SISWA -->
+        <section id="nilai" class="page">
+            <header class="page-header flex-between">
+                <div>
+                    <span class="eyebrow">Penilaian</span>
+                    <h2>Rekap Nilai Siswa</h2>
+                    <p class="text-subtitle">Input nilai ulangan harian, UTS, dan UAS. Nilai Akhir dihitung otomatis dari rata-rata nilai yang sudah diisi.</p>
+                </div>
+                <div class="form-actions">
+                    <select id="pilih-mapel-nilai" title="Pilih mata pelajaran yang akan dinilai"></select>
+                </div>
+            </header>
+
+            <div class="card">
+                <div id="nilai-empty" class="hidden">
+                    <div class="empty-inline" style="padding:40px 0;">
+                        <i class="fa-solid fa-user-group"></i>
+                        <p>Belum ada siswa untuk dinilai. Tambahkan siswa di menu <strong>Data Siswa</strong> terlebih dahulu.</p>
+                    </div>
+                </div>
+                <div class="table-responsive mt-1" id="nilai-table-wrap">
+                    <table class="table table-bordered grades-table">
+                        <thead>
+                            <tr>
+                                <th class="col-no">No</th>
+                                <th class="col-nama">Nama Siswa</th>
+                                <th>UH 1</th>
+                                <th>UH 2</th>
+                                <th>UH 3</th>
+                                <th>UH 4</th>
+                                <th>UH 5</th>
+                                <th>UH 6</th>
+                                <th>UTS</th>
+                                <th>UAS</th>
+                                <th class="col-akhir">Nilai Akhir</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-nilai"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- MATA PELAJARAN -->
+        <section id="mapel" class="page">
+            <header class="page-header">
+                <span class="eyebrow">Kurikulum</span>
+                <h2>Mata Pelajaran</h2>
+                <p class="text-subtitle">Kelola daftar mata pelajaran beserta Kriteria Ketuntasan Minimal (KKM) kelas Anda.</p>
+            </header>
+
+            <div class="card">
+                <form id="form-mapel" class="form-grid-2">
+                    <input type="hidden" id="mapel-edit-index" value="-1">
+                    <div class="form-group">
+                        <label>Nama Mata Pelajaran</label>
+                        <input type="text" id="mapel-nama" placeholder="Contoh: Matematika" required maxlength="60">
+                    </div>
+                    <div class="form-group">
+                        <label>KKM</label>
+                        <input type="number" id="mapel-kkm" placeholder="Contoh: 70" min="0" max="100">
+                    </div>
+                    <div class="form-group full-width flex-end">
+                        <div class="form-actions w-100">
+                            <button type="submit" class="btn btn-primary" id="btn-submit-mapel">Simpan Mata Pelajaran</button>
+                            <button type="button" class="btn btn-ghost hidden" id="btn-cancel-edit-mapel" title="Batal edit"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card mt-2 table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th width="10%">No</th>
+                            <th width="55%">Nama Mata Pelajaran</th>
+                            <th width="20%">KKM</th>
+                            <th width="15%">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabel-mapel"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TUGAS SISWA -->
+        <section id="tugas" class="page">
+            <header class="page-header">
+                <span class="eyebrow">Penugasan</span>
+                <h2>Tugas Siswa</h2>
+                <p class="text-subtitle">Catat tugas atau PR yang diberikan kepada siswa beserta tenggat waktunya.</p>
+            </header>
+
+            <div class="card">
+                <form id="form-tugas" class="form-grid-2">
+                    <input type="hidden" id="tugas-edit-index" value="-1">
+                    <div class="form-group">
+                        <label>Mata Pelajaran</label>
+                        <select id="tugas-mapel" required>
+                            <option value="">-- Pilih Mata Pelajaran --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tenggat Waktu</label>
+                        <input type="date" id="tugas-deadline" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Judul Tugas</label>
+                        <input type="text" id="tugas-judul" placeholder="Contoh: Latihan Soal Bab 3" required maxlength="100">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Deskripsi</label>
+                        <input type="text" id="tugas-deskripsi" placeholder="Deskripsi singkat tugas..." maxlength="300">
+                    </div>
+                    <div class="form-group full-width flex-end">
+                        <div class="form-actions w-100">
+                            <button type="submit" class="btn btn-primary" id="btn-submit-tugas">Simpan Tugas</button>
+                            <button type="button" class="btn btn-ghost hidden" id="btn-cancel-edit-tugas" title="Batal edit"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card mt-2 table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th width="12%">Tenggat</th>
+                            <th width="18%">Mata Pelajaran</th>
+                            <th width="30%">Judul Tugas</th>
+                            <th width="30%">Deskripsi</th>
+                            <th width="10%">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabel-tugas"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- CATATAN SISWA -->
+        <section id="catatan" class="page">
+            <header class="page-header">
+                <span class="eyebrow">Perkembangan Siswa</span>
+                <h2>Catatan Siswa</h2>
+                <p class="text-subtitle">Catat prestasi, pelanggaran, kesehatan, atau catatan penting lain tentang siswa Anda.</p>
+            </header>
+
+            <div class="card">
+                <form id="form-catatan" class="form-grid-2">
+                    <input type="hidden" id="catatan-edit-index" value="-1">
+                    <div class="form-group">
+                        <label>Nama Siswa</label>
+                        <select id="catatan-siswa" required>
+                            <option value="">-- Pilih Siswa --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tanggal</label>
+                        <input type="date" id="catatan-tanggal" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Kategori</label>
+                        <select id="catatan-kategori" required>
+                            <option value="prestasi">Prestasi</option>
+                            <option value="pelanggaran">Pelanggaran</option>
+                            <option value="kesehatan">Kesehatan</option>
+                            <option value="lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Isi Catatan</label>
+                        <input type="text" id="catatan-isi" placeholder="Tuliskan catatan tentang siswa..." required maxlength="300">
+                    </div>
+                    <div class="form-group full-width flex-end">
+                        <div class="form-actions w-100">
+                            <button type="submit" class="btn btn-primary" id="btn-submit-catatan">Simpan Catatan</button>
+                            <button type="button" class="btn btn-ghost hidden" id="btn-cancel-edit-catatan" title="Batal edit"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card mt-2 table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th width="12%">Tanggal</th>
+                            <th width="22%">Nama Siswa</th>
+                            <th width="14%">Kategori</th>
+                            <th width="42%">Catatan</th>
+                            <th width="10%">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabel-catatan"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- JADWAL PIKET -->
+        <section id="piket" class="page">
+            <header class="page-header flex-between">
+                <div>
+                    <span class="eyebrow">Kebersihan Kelas</span>
+                    <h2>Jadwal Piket</h2>
+                    <p class="text-subtitle">Susun jadwal piket kebersihan kelas untuk setiap hari. Klik "Pilih Siswa Piket" pada tiap kartu untuk mencentang siapa yang bertugas.</p>
+                </div>
+            </header>
+
+            <div class="card">
+                <div class="piket-grid" id="piket-grid"></div>
+                <p class="progress-note mt-2"><i class="fa-solid fa-circle-info"></i> Perubahan tersimpan otomatis setiap kali Anda menekan tombol Simpan di daftar checklist.</p>
+            </div>
+        </section>
+
+        <!-- REFLEKSI MINGGUAN -->
+        <section id="refleksi" class="page">
+            <header class="page-header">
+                <span class="eyebrow">Evaluasi Diri</span>
+                <h2>Refleksi Mingguan</h2>
+                <p class="text-subtitle">Catat evaluasi pembelajaran setiap minggu: apa yang berjalan baik dan apa yang perlu diperbaiki.</p>
+            </header>
+
+            <div class="card">
+                <form id="form-refleksi" class="form-grid-2">
+                    <input type="hidden" id="refleksi-edit-index" value="-1">
+                    <div class="form-group full-width">
+                        <label>Minggu / Tanggal</label>
+                        <input type="date" id="refleksi-tanggal" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Hal yang Berjalan Baik</label>
+                        <input type="text" id="refleksi-berhasil" placeholder="Contoh: Siswa aktif berdiskusi di kelompok..." required maxlength="300">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Hal yang Perlu Diperbaiki</label>
+                        <input type="text" id="refleksi-perbaikan" placeholder="Contoh: Perlu variasi metode mengajar..." required maxlength="300">
+                    </div>
+                    <div class="form-group full-width flex-end">
+                        <div class="form-actions w-100">
+                            <button type="submit" class="btn btn-primary" id="btn-submit-refleksi">Simpan Refleksi</button>
+                            <button type="button" class="btn btn-ghost hidden" id="btn-cancel-edit-refleksi" title="Batal edit"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card mt-2 table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th width="12%">Minggu</th>
+                            <th width="38%">Berjalan Baik</th>
+                            <th width="38%">Perlu Diperbaiki</th>
+                            <th width="12%">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabel-refleksi"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- REKAP DATA -->
+        <section id="rekap" class="page">
+            <header class="page-header flex-between">
+                <div>
+                    <span class="eyebrow">Laporan</span>
+                    <h2>Rekapitulasi Absensi & Nilai</h2>
+                    <p class="text-subtitle">Data rekap keseluruhan untuk keperluan laporan.</p>
+                </div>
+                <button id="btn-export-excel" class="btn btn-success" title="Mengunduh 2 sheet: Rekap Absensi & Rekap Nilai — fitur Paket Premium"><i class="fa-solid fa-file-excel"></i> Unduh Excel <i class="fa-solid fa-lock nav-lock-icon hidden" id="badge-export-lock"></i></button>
+            </header>
+
+            <div class="card">
+                <div class="flex-between">
+                    <h3 style="margin-bottom:0">Ringkasan per Siswa</h3>
+                    <div class="search-bar">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search-rekap" placeholder="Cari nama siswa...">
+                    </div>
+                </div>
+                <div class="table-responsive mt-1">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>NISN</th>
+                                <th>Nama Lengkap</th>
+                                <th>L/P</th>
+                                <th>Hadir</th>
+                                <th>Sakit</th>
+                                <th>Izin</th>
+                                <th>Alpha</th>
+                                <th>% Hadir</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-rekap"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card mt-2">
+                <div class="flex-between">
+                    <h3 style="margin-bottom:0">Rekap Nilai Siswa</h3>
+                    <select id="pilih-mapel-rekap" title="Pilih mata pelajaran yang akan direkap"></select>
+                </div>
+                <p class="text-subtitle mt-1" style="margin-top:4px">Mengikuti pencarian di atas. Nilai Akhir dihitung otomatis dari rata-rata komponen yang sudah diisi.</p>
+                <div class="table-responsive mt-1">
+                    <table class="table table-bordered grades-table">
+                        <thead>
+                            <tr>
+                                <th class="col-no">No</th>
+                                <th class="col-nama">Nama Lengkap</th>
+                                <th>UH 1</th>
+                                <th>UH 2</th>
+                                <th>UH 3</th>
+                                <th>UH 4</th>
+                                <th>UH 5</th>
+                                <th>UH 6</th>
+                                <th>UTS</th>
+                                <th>UAS</th>
+                                <th class="col-akhir">Nilai Akhir</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-rekap-nilai"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card mt-2">
+                <h3 style="margin-bottom:0">Rekapitulasi Ekstrakurikuler</h3>
+                <p class="text-subtitle mt-1" style="margin-top:4px">Mengikuti pencarian di atas. Menampilkan total kehadiran tiap siswa di setiap ekstrakurikuler, dihitung dari seluruh tanggal absensi yang tersimpan.</p>
+
+                <div id="rekap-ekskul-empty" class="hidden">
+                    <div class="empty-inline" style="padding:40px 0;">
+                        <i class="fa-solid fa-people-group"></i>
+                        <p>Belum ada data ekstrakurikuler atau absensinya untuk direkap. Tambahkan ekstrakurikuler dan isi absensinya terlebih dahulu di menu <strong>Ekstrakurikuler</strong>.</p>
+                    </div>
+                </div>
+                <div class="table-responsive mt-1" id="rekap-ekskul-table-wrap">
+                    <table class="table table-bordered ekskul-table">
+                        <thead>
+                            <tr id="rekap-ekskul-thead-row">
+                                <th class="col-no">No</th>
+                                <th class="col-nama">Nama Lengkap</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-rekap-ekskul"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TUTORIAL -->
+        <section id="tutorial" class="page">
+            <header class="page-header">
+                <span class="eyebrow">Panduan</span>
+                <h2>Cara Menggunakan Aplikasi</h2>
+                <p class="text-subtitle">Empat langkah singkat agar aplikasi ini langsung siap membantu pekerjaan harian Anda.</p>
+            </header>
+
+            <div class="tutorial-hero">
+                <h3 style="margin-bottom:8px"><i class="fa-solid fa-lightbulb" style="color:var(--amber)"></i> Sebelum mulai</h3>
+                <p>Semua data disimpan langsung di peramban (browser) perangkat ini — tidak perlu login dan tidak butuh koneksi internet setelah halaman dimuat. Karena data tersimpan lokal, gunakan perangkat/browser yang sama setiap hari, dan sesekali unduh rekap Excel sebagai cadangan.</p>
+            </div>
+
+            <div class="tutorial-steps">
+                <div class="tutorial-step">
+                    <div class="step-number">01</div>
+                    <div>
+                        <h3><i class="fa-solid fa-users"></i> Tambahkan Data Siswa</h3>
+                        <p>Buka menu <strong>Data Siswa</strong>, isi nomor absen, NISN, nama, dan jenis kelamin, lalu klik <strong>Simpan Data</strong>.</p>
+                        <ul>
+                            <li>Gunakan ikon pensil untuk mengubah data siswa yang sudah ada.</li>
+                            <li>Gunakan ikon tempat sampah untuk menghapus siswa.</li>
+                            <li>Kotak pencarian di atas tabel membantu menemukan siswa dengan cepat di kelas besar.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="tutorial-step">
+                    <div class="step-number">02</div>
+                    <div>
+                        <h3><i class="fa-solid fa-clipboard-user"></i> Isi Absensi Setiap Hari</h3>
+                        <p>Buka menu <strong>Absensi</strong>. Pilih tanggal (default hari ini), lalu tandai status setiap siswa dengan mengklik salah satu label: Hadir, Sakit, Izin, atau Alpha.</p>
+                        <ul>
+                            <li>Tombol <strong>Set Semua Hadir</strong> menandai seluruh siswa hadir sekaligus — tinggal ubah siswa yang tidak hadir.</li>
+                            <li>Klik <strong>Simpan Absensi</strong> untuk menyimpan. Siswa yang belum diisi akan ditandai merah.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="tutorial-step">
+                    <div class="step-number">03</div>
+                    <div>
+                        <h3><i class="fa-solid fa-book-open"></i> Catat Jurnal Mengajar</h3>
+                        <p>Buka menu <strong>Jurnal Mengajar</strong> untuk mencatat tema, mata pelajaran, dan kegiatan pembelajaran setiap hari sebagai bukti mengajar.</p>
+                    </div>
+                </div>
+                <div class="tutorial-step">
+                    <div class="step-number">04</div>
+                    <div>
+                        <h3><i class="fa-solid fa-calendar-days"></i> Susun Jadwal & Nilai</h3>
+                        <p>Buka menu <strong>Jadwal Pelajaran</strong> untuk mengisi jadwal mingguan, dan menu <strong>Nilai Siswa</strong> untuk mencatat nilai UH, UTS, dan UAS — Nilai Akhir dihitung otomatis.</p>
+                    </div>
+                </div>
+                <div class="tutorial-step">
+                    <div class="step-number">05</div>
+                    <div>
+                        <h3><i class="fa-solid fa-file-excel"></i> Unduh Rekap</h3>
+                        <p>Buka menu <strong>Rekap Data</strong> untuk melihat total kehadiran dan nilai tiap siswa, lalu klik <strong>Unduh Excel</strong> untuk mengunduh laporan siap cetak (berisi 2 sheet: Rekap Absensi & Rekap Nilai).</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-2">
+                <h3>Pertanyaan Umum</h3>
+                <div class="faq-grid">
+                    <div class="faq-item">
+                        <strong><i class="fa-solid fa-circle-question"></i> Apakah data saya aman jika laptop dimatikan?</strong>
+                        <p>Ya. Data tersimpan di browser perangkat ini dan tetap ada saat dibuka kembali, selama Anda tidak menghapus data browser (cache/cookies).</p>
+                    </div>
+                    <div class="faq-item">
+                        <strong><i class="fa-solid fa-circle-question"></i> Bisakah mengisi absensi untuk tanggal yang sudah lewat?</strong>
+                        <p>Bisa. Gunakan kolom tanggal di halaman Absensi untuk memilih hari sebelumnya, lalu isi seperti biasa.</p>
+                    </div>
+                    <div class="faq-item">
+                        <strong><i class="fa-solid fa-circle-question"></i> Apakah bisa dipakai di HP?</strong>
+                        <p>Bisa. Tampilan menyesuaikan otomatis di layar kecil, dengan menu navigasi berpindah ke bagian bawah layar.</p>
+                    </div>
+                    <div class="faq-item">
+                        <strong><i class="fa-solid fa-circle-question"></i> Bagaimana jika pindah ke laptop lain?</strong>
+                        <p>Unduh rekap Excel secara berkala sebagai cadangan, karena data tidak otomatis tersinkron antar perangkat.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- PROFIL SAYA -->
+        <section id="profil" class="page">
+            <header class="page-header">
+                <span class="eyebrow">Pengaturan Akun</span>
+                <h2>Profil Pengguna</h2>
+                <p class="text-subtitle">Informasi akun Google yang terhubung dengan Buku Kelas Digital ini.</p>
+            </header>
+
+            <div class="card" style="display: flex; align-items: center; gap: 24px; padding: 32px; flex-wrap: wrap;">
+                <!-- Foto Profil -->
+                <img id="profile-avatar" src="logo_guruku.webp" alt="Avatar Pengguna" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 4px solid var(--pine-soft);">
+                
+                <!-- Info Akun -->
+                <div style="flex: 1; min-width: 220px;">
+                    <h3 id="profile-name" style="margin-bottom: 4px; font-size: 1.4rem;">Memuat nama...</h3>
+                    <p id="profile-email" style="color: var(--text-muted); margin-bottom: 12px;">Memuat email...</p>
+                    <div class="profile-tier-row">
+                        <span class="tier-badge tier-gratis" id="profile-tier-badge"><i class="fa-solid fa-crown"></i> Memuat status...</span>
+                        <span class="tier-expiry" id="profile-tier-expiry"></span>
+                    </div>
+                    <button id="btn-logout" class="btn btn-outline mt-2" style="color: var(--alpha); border-color: var(--alpha-soft);">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar (Logout)
+                    </button>
+                </div>
+            </div>
+
+            <div class="card mt-2">
+                <h3><i class="fa-solid fa-id-card"></i> Data Guru</h3>
+                <p class="text-subtitle mt-1" style="margin-top:4px; margin-bottom:16px;">Data ini ditampilkan pada dashboard dan tersimpan bersama data kelas Anda.</p>
+                <form id="form-profil-guru" class="form-grid-2">
+                    <div class="form-group">
+                        <label>Kelas yang Diampu</label>
+                        <input type="text" id="profil-kelas" placeholder="Contoh: Kelas 4B" maxlength="40">
+                    </div>
+                    <div class="form-group">
+                        <label>Asal Sekolah</label>
+                        <input type="text" id="profil-sekolah" placeholder="Contoh: SDN Makasar 08" maxlength="100">
+                    </div>
+                    <div class="form-group full-width flex-end">
+                        <button type="submit" class="btn btn-primary">Simpan Data Guru</button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="card mt-2">
+                <h3><i class="fa-solid fa-scale-balanced"></i> Bobot Nilai Akhir</h3>
+                <p class="text-subtitle mt-1" style="margin-top:4px; margin-bottom:16px;">
+                    Atur persentase bobot tiap komponen untuk perhitungan Nilai Akhir siswa
+                    (di halaman Nilai Siswa &amp; Rekap Data). Total ketiga persentase harus 100%.
+                </p>
+                <form id="form-bobot-nilai" class="form-grid-2">
+                    <div class="form-group">
+                        <label>Tugas / Ulangan Harian (%)</label>
+                        <input type="number" id="bobot-uh" min="0" max="100" step="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>UTS (%)</label>
+                        <input type="number" id="bobot-uts" min="0" max="100" step="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>UAS (%)</label>
+                        <input type="number" id="bobot-uas" min="0" max="100" step="1" required>
+                    </div>
+                    <div class="form-group full-width" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                        <span id="bobot-total-info" class="text-subtitle" style="margin:0;"></span>
+                        <button type="submit" class="btn btn-primary">Simpan Bobot Nilai</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card mt-2">
+                <h3><i class="fa-solid fa-cloud-arrow-up"></i> Sinkronisasi &amp; Backup Data</h3>
+                <p class="text-subtitle mt-1" style="margin-top:4px; margin-bottom:16px;">
+                    Paksa kirim ulang seluruh data ke cloud, atau unduh salinan data lokal Anda sebagai berkas cadangan.
+                </p>
+                <div class="form-actions">
+                    <button id="btn-sinkron-ulang" class="btn btn-outline"><i class="fa-solid fa-rotate"></i> Coba Sinkron Ulang</button>
+                    <button id="btn-backup-json" class="btn btn-outline"><i class="fa-solid fa-file-arrow-down"></i> Backup Data Lokal (.json)</button>
+                </div>
+            </div>
+
+            <div class="mt-2">
+                <p class="progress-note"><i class="fa-solid fa-circle-info"></i> Seluruh data absensi dan nilai kelas saat ini masih tersimpan secara lokal di perangkat ini, bukan di akun Google Anda.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toasts -->
+    <div id="toast-container" aria-live="polite"></div>
+
+    <!-- Confirm modal -->
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal-box">
+            <i class="fa-solid fa-triangle-exclamation modal-icon"></i>
+            <p id="confirm-message">Apakah Anda yakin?</p>
+            <div class="modal-actions">
+                <button class="btn btn-outline" id="confirm-no">Batal</button>
+                <button class="btn btn-danger" id="confirm-yes" style="padding:11px 18px;">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pilih Siswa Piket (Tugas 6) -->
+    <div class="modal-overlay" id="piket-picker-modal">
+        <div class="modal-box piket-picker-box">
+            <h3 id="piket-picker-title">Pilih Siswa Piket</h3>
+            <p class="text-subtitle" style="margin-bottom:12px;">Centang siswa yang bertugas piket pada hari ini.</p>
+            <div class="piket-picker-list" id="piket-picker-list"></div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" id="piket-picker-cancel">Batal</button>
+                <button class="btn btn-primary" id="piket-picker-save">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         PERBAIKAN RACE CONDITION URUTAN SCRIPT:
+         Sebelumnya <script src="script.js"> (script klasik tanpa "defer")
+         dipasang SEBELUM skrip module Firebase di bawah ini. Script klasik
+         tanpa "defer"/"async" dieksekusi SEGERA saat parser HTML sampai di
+         baris itu, sedangkan script bertipe "module" (seperti Firebase di
+         bawah) SELALU ditunda (deferred) dan baru berjalan setelah seluruh
+         HTML selesai di-parse. Akibatnya, script.js sebenarnya bisa saja
+         mulai berjalan (dan berpotensi memicu penyimpanan cloud) sebelum
+         window.saveToServer / window.loadFromServer sempat didefinisikan
+         oleh modul Firebase.
+
+         Perbaikan: skrip module Firebase sekarang diletakkan LEBIH DULU,
+         dan script.js diberi atribut "defer". Script "defer" dan script
+         "module" sama-sama dieksekusi setelah parsing HTML selesai, dan
+         urutan eksekusinya mengikuti urutan kemunculan di dokumen ini.
+         Dengan begini, dijamin: modul Firebase (mendefinisikan
+         window.saveToServer / window.loadFromServer) SELALU selesai
+         dieksekusi lebih dulu sebelum script.js mulai berjalan.
+         ===================================================================== -->
+    <!-- Skrip Firebase Authentication (dimuat & dijalankan LEBIH DULU) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        // Tambahan: Mengimpor fungsi Firestore (termasuk onSnapshot untuk sinkronisasi real-time)
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // =====================================================================
+        // PENTING — Firestore Security Rules (WAJIB DICEK MANUAL di Firebase
+        // Console, ini TIDAK BISA diperbaiki lewat kode di file ini):
+        //
+        // Data tiap guru disimpan di path guru/{uid}. Kalau Security Rules di
+        // Firebase Console masih longgar (mis. default "allow read, write: if
+        // request.auth != null" tanpa mencocokkan uid), maka SATU GURU BISA
+        // MEMBACA/MENGUBAH DATA GURU LAIN. Buka Firebase Console > Firestore
+        // Database > Rules, lalu pastikan isinya seperti ini:
+        //
+        //   rules_version = '2';
+        //   service cloud.firestore {
+        //     match /databases/{database}/documents {
+        //       match /guru/{userId} {
+        //         allow read, write: if request.auth != null
+        //                             && request.auth.uid == userId;
+        //       }
+        //     }
+        //   }
+        // =====================================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCcJB_Tcfdjl3ZqBn8YneImEVyTEb4Oww0",
+            authDomain: "smart-teacher-indonesia.firebaseapp.com",
+            projectId: "smart-teacher-indonesia",
+            storageBucket: "smart-teacher-indonesia.firebasestorage.app",
+            messagingSenderId: "411879551525",
+            appId: "1:411879551525:web:8ede1a315796f64a5fc5cc",
+            measurementId: "G-ZJBBYL647F"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app); // Inisialisasi Firestore
+        const provider = new GoogleAuthProvider();
+
+        const loginScreen = document.getElementById('login-screen');
+        const mainContent = document.querySelector('.main-content');
+        const navbar = document.querySelector('.navbar');
+
+        // Nilai default aman sebelum status tier pengguna berhasil dibaca dari
+        // Firestore (mis. sesaat sebelum login selesai diproses).
+        window.USER_TIER = 'gratis';
+        // Nilai tier MENTAH dari Firestore (mis. "gratis", "bulanan", "tahunan"),
+        // dipakai untuk menampilkan Badge Status Pengguna di halaman Profil Saya
+        // (berbeda dari window.USER_TIER yang sudah disederhanakan jadi gratis/premium).
+        window.USER_TIER_RAW = 'gratis';
+        // Tenggat waktu langganan (field `expiredAt` di dokumen pembeli_premium/{uid}),
+        // jika ada. Diisi oleh Admin secara manual di Firebase Console setelah
+        // pembayaran dikonfirmasi. null berarti belum ada / tidak berlangganan.
+        window.USER_EXPIRED_AT = null;
+
+        // =====================================================================
+        // SISTEM FREEMIUM (Model Bebas Coba, Bayar untuk Fitur Lengkap)
+        // Setiap akun Google yang berhasil login dicatat di koleksi
+        // "pembeli_premium/{uid}" dengan field `tier`. Nilainya bisa berupa
+        // "gratis" (default), atau nilai langganan berbayar apa pun yang
+        // diisi Admin setelah pembayaran dikonfirmasi — mis. "bulanan" atau
+        // "tahunan". ATURAN PENENTUAN window.USER_TIER:
+        //   - tier === "gratis" (atau field tidak ada/dokumen belum ada)
+        //     => window.USER_TIER = 'gratis'
+        //   - tier bernilai APA SAJA selain "gratis" (mis. "bulanan",
+        //     "tahunan", atau nilai lain di masa depan)
+        //     => window.USER_TIER = 'premium'
+        // BERBEDA dari sistem "hard-lock" sebelumnya: SEMUA tier (gratis
+        // maupun premium) langsung diizinkan masuk ke Dashboard. Pembatasan
+        // fitur untuk tier "gratis" ditangani di script.js (lihat fungsi
+        // applyTierUI, showPremiumModal, isPremiumTier(), dan pengecekan
+        // window.USER_TIER di setiap aksi yang dibatasi).
+        //
+        // PENTING — Firestore Security Rules untuk koleksi ini (WAJIB DICEK
+        // MANUAL di Firebase Console > Firestore Database > Rules). Field
+        // `tier` sengaja HANYA boleh diubah oleh Admin (lewat Firebase
+        // Console/Admin SDK) setelah menerima pembayaran, supaya pengguna
+        // tidak bisa mengubah tier dirinya sendiri menjadi "bulanan"/
+        // "tahunan" dari browser:
+        //
+        //   match /pembeli_premium/{userId} {
+        //     allow read: if request.auth != null && request.auth.uid == userId;
+        //     allow create: if request.auth != null && request.auth.uid == userId
+        //                    && request.resource.data.tier == "gratis";
+        //     allow update: if false; // hanya Admin yang boleh mengubah field tier
+        //   }
+        // =====================================================================
+        async function determineTierAndEnterDashboard(user) {
+            const premiumRef = doc(db, "pembeli_premium", user.uid);
+            let premiumSnap = null;
+            try {
+                premiumSnap = await getDoc(premiumRef);
+            } catch (error) {
+                console.error('Gagal memeriksa status tier pengguna:', error);
+            }
+
+            if (!premiumSnap || !premiumSnap.exists()) {
+                // PENGGUNA BARU: buat dokumen baru dengan tier "gratis"
+                window.USER_TIER = 'gratis';
+                window.USER_TIER_RAW = 'gratis';
+                window.USER_EXPIRED_AT = null;
+                try {
+                    await setDoc(premiumRef, {
+                        nama: user.displayName || '',
+                        email: user.email || '',
+                        tier: 'gratis'
+                    });
+                } catch (error) {
+                    console.error('Gagal membuat data pembeli_premium untuk akun baru:', error);
+                }
+            } else {
+                // PENGGUNA LAMA: pakai field tier yang tersimpan. Jika field
+                // tier bernilai "gratis" (atau kosong/tidak valid, mis.
+                // dokumen lama dari sebelum sistem tier ini dibuat), maka
+                // USER_TIER = 'gratis'. Jika berisi nilai APA SAJA selain
+                // "gratis" (mis. "bulanan", "tahunan", dsb — menandakan
+                // langganan berbayar aktif), maka USER_TIER = 'premium'.
+                const data = premiumSnap.data();
+                const tierValue = data && data.tier;
+                window.USER_TIER = (tierValue && tierValue !== 'gratis') ? 'premium' : 'gratis';
+                window.USER_TIER_RAW = tierValue || 'gratis';
+                window.USER_EXPIRED_AT = (data && data.expiredAt) || null;
+            }
+
+            // Semua tier (gratis maupun premium) langsung diizinkan masuk Dashboard.
+            loginScreen.style.display = 'none';
+            mainContent.style.display = 'block';
+            navbar.style.display = 'flex';
+
+            document.getElementById('dashboard-greeting').textContent = "Selamat Datang, " + user.displayName;
+            document.getElementById('profile-name').textContent = user.displayName;
+            document.getElementById('profile-email').textContent = user.email;
+            if (user.photoURL) document.getElementById('profile-avatar').src = user.photoURL;
+
+            // Terapkan tampilan gembok/kunci fitur sesuai tier pengguna
+            // (fungsi ini didefinisikan di script.js, dijalankan lebih dulu
+            // karena urutan <script> di akhir dokumen ini).
+            if (window.applyTierUI) window.applyTierUI();
+
+            if (window.loadDataFromServer) {
+                await window.loadDataFromServer();
+            }
+            startRealtimeSync(user.uid);
+        }
+
+        // Fungsi Global untuk menyimpan data ke server
+        // PERBAIKAN 1: pakai { merge: true } supaya penulisan ke Firestore
+        // tidak menimpa/menghapus field lain di dokumen yang sama secara
+        // tidak sengaja.
+        // PERBAIKAN 2: error TIDAK ditangkap di sini lagi (try/catch lama
+        // dihapus) — dibiarkan naik (throw) supaya saveState() di script.js
+        // bisa menangkapnya dan memberi tahu pengguna lewat toast. Sebelumnya
+        // kegagalan hanya dicatat diam-diam di console, jadi guru mengira
+        // datanya sudah aman di cloud padahal belum.
+        window.saveToServer = async function(stateData) {
+            if (!auth.currentUser) return;
+            // Menyimpan ke dokumen spesifik berdasarkan ID Akun (UID) pengguna
+            const userRef = doc(db, "guru", auth.currentUser.uid);
+            await setDoc(userRef, stateData, { merge: true });
+        };
+
+        // Fungsi Global untuk menarik data dari server
+        window.loadFromServer = async function() {
+            if (!auth.currentUser) return null;
+            const userRef = doc(db, "guru", auth.currentUser.uid);
+            const docSnap = await getDoc(userRef);
+            return docSnap.exists() ? docSnap.data() : null;
+        };
+
+        // =====================================================================
+        // OPTIMALISASI SINKRONISASI REAL-TIME (onSnapshot)
+        // Selain menarik data sekali saat login/berpindah tab (loadDataFromServer),
+        // kita juga memasang listener real-time supaya perubahan dari perangkat
+        // lain (mis. guru mengisi nilai dari HP, lalu membuka di laptop) langsung
+        // muncul tanpa perlu memuat ulang halaman.
+        //
+        // Dua penjagaan penting supaya TIDAK menimpa ketikan guru yang sedang
+        // berlangsung di perangkat ini:
+        //   1. docSnap.metadata.hasPendingWrites — bila true, snapshot ini
+        //      adalah gema dari penulisan milik perangkat ini sendiri yang
+        //      belum terkonfirmasi server, jadi diabaikan (bukan data baru
+        //      dari perangkat lain).
+        //   2. document.activeElement — bila guru sedang fokus mengetik di
+        //      sebuah input/select/textarea (mis. sel tabel nilai atau
+        //      jadwal), pembaruan real-time DITUNDA agar tidak mengganggu
+        //      fokus/kursor atau menimpa ketikan yang belum sempat tersimpan.
+        // =====================================================================
+        let unsubscribeRealtimeSync = null;
+
+        function startRealtimeSync(uid) {
+            if (unsubscribeRealtimeSync) unsubscribeRealtimeSync();
+            const userRef = doc(db, "guru", uid);
+            unsubscribeRealtimeSync = onSnapshot(userRef, (docSnap) => {
+                if (docSnap.metadata.hasPendingWrites) return;
+                if (!docSnap.exists()) return;
+
+                const active = document.activeElement;
+                const isTyping = active && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName);
+                if (isTyping) return; // Tunda dulu, akan tersinkron di kesempatan berikutnya
+
+                if (window.applyServerData) window.applyServerData(docSnap.data());
+            }, (error) => {
+                // Kegagalan listener real-time tidak fatal — loadDataFromServer
+                // (saat login & saat tab kembali aktif) tetap berfungsi sebagai
+                // cadangan, jadi cukup dicatat di console tanpa mengganggu guru
+                // dengan toast tambahan.
+                console.error('Sinkronisasi real-time terputus:', error);
+            });
+        }
+
+        function stopRealtimeSync() {
+            if (unsubscribeRealtimeSync) {
+                unsubscribeRealtimeSync();
+                unsubscribeRealtimeSync = null;
+            }
+        }
+
+        // Fungsi Tombol Login & Logout
+        // Semua tombol yang memicu alur masuk (hero section, navbar landing,
+        // dan kedua tombol paket harga) sama-sama memicu proses masuk dengan
+        // Google — pemilihan paket Bulanan/Tahunan dilakukan lewat Modal Premium setelah
+        // pengguna berada di Dashboard.
+        function handleGoogleLogin() {
+            signInWithPopup(auth, provider).catch((error) => alert("Gagal masuk: " + error.message));
+        }
+        document.getElementById('btn-login-google').addEventListener('click', handleGoogleLogin);
+        document.getElementById('btn-login-google-nav').addEventListener('click', handleGoogleLogin);
+        document.querySelectorAll('[data-scroll-login]').forEach(btn => {
+            btn.addEventListener('click', handleGoogleLogin);
+        });
+
+        document.getElementById('btn-logout').addEventListener('click', () => {
+            if (confirm("Apakah Anda yakin ingin keluar dari akun ini?")) signOut(auth);
+        });
+
+        // Memantau Status Pengguna
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                // Sembunyikan Landing Page terlebih dahulu; menentukan tier
+                // pengguna (gratis/premium) lalu langsung masuk ke Dashboard —
+                // lihat determineTierAndEnterDashboard().
+                loginScreen.style.display = 'none';
+                await determineTierAndEnterDashboard(user);
+            } else {
+                loginScreen.style.display = 'flex';
+                mainContent.style.display = 'none';
+                navbar.style.display = 'none';
+                stopRealtimeSync();
+            }
+        });
+    </script>
+
+    <!-- Library database localForage dimuat lebih dulu -->
+    <script src="https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js"></script>
+
+    <!-- Baru kemudian panggil main.js sebagai type module -->
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
